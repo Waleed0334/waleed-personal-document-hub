@@ -30,8 +30,20 @@ export function SettingsView({ onOpenSetupGuide }) {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordMsg, setPasswordMsg] = useState(null);
 
+  const [timeoutMsg, setTimeoutMsg] = useState(null);
   const [healthStatus, setHealthStatus] = useState(null);
   const [checkingHealth, setCheckingHealth] = useState(false);
+
+  const handleTimeoutChange = async (e) => {
+    const mins = parseInt(e.target.value, 10);
+    setTimeoutMsg(null);
+    try {
+      await updateTimeoutMinutes(mins);
+      setTimeoutMsg({ type: 'success', text: `Auto-lock updated to ${mins} minutes for your account.` });
+    } catch (err) {
+      setTimeoutMsg({ type: 'error', text: err.message || 'Could not save auto-lock preference.' });
+    }
+  };
 
   const runHealthCheck = async () => {
     setCheckingHealth(true);
@@ -195,7 +207,7 @@ export function SettingsView({ onOpenSetupGuide }) {
             </label>
             <select
               value={timeoutMinutes}
-              onChange={(e) => updateTimeoutMinutes(parseInt(e.target.value, 10))}
+              onChange={handleTimeoutChange}
               className="w-full px-3 py-2 bg-slate-100 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-blue-500 dark:focus:ring-vault-accent focus:outline-none cursor-pointer"
             >
               <option value={5}>5 Minutes of Inactivity</option>
@@ -203,6 +215,18 @@ export function SettingsView({ onOpenSetupGuide }) {
               <option value={30}>30 Minutes of Inactivity</option>
               <option value={60}>1 Hour of Inactivity</option>
             </select>
+
+            {timeoutMsg && (
+              <p
+                className={`mt-2 text-[11px] font-medium ${
+                  timeoutMsg.type === 'error'
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {timeoutMsg.text}
+              </p>
+            )}
           </div>
 
           <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-500 flex items-center gap-1.5">

@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DocumentProvider, useDocuments } from './context/DocumentContext';
+import { PortfolioProvider } from './context/PortfolioContext';
 import { Sidebar } from './components/layout/Sidebar';
 import { Header } from './components/layout/Header';
 import { DashboardView } from './views/DashboardView';
 import { DocumentsView } from './views/DocumentsView';
 import { PortfolioView } from './views/PortfolioView';
+import { PortfolioManagementView } from './views/PortfolioManagementView';
 import { SettingsView } from './views/SettingsView';
 import { LoginModal } from './components/auth/LoginModal';
 import { SetupOwnerModal } from './components/auth/SetupOwnerModal';
@@ -20,7 +22,7 @@ import { DeleteConfirmModal } from './components/vault/DeleteConfirmModal';
 import { Shield } from 'lucide-react';
 
 function VaultApp() {
-  const { user, loading, isDemoMode } = useAuth();
+  const { user, loading, isDemoMode, isOwner } = useAuth();
   const { setSelectedCategory } = useDocuments();
 
   // Navigation state: { view: 'dashboard' | 'documents' | 'portfolio' | 'settings', id: string }
@@ -49,6 +51,12 @@ function VaultApp() {
       setUploadModalOpen(false);
     }
   }, [user, isDemoMode]);
+
+  React.useEffect(() => {
+    if (!isOwner && (currentView.view === 'portfolio' || currentView.view === 'portfolio-cms')) {
+      setCurrentView({ view: 'dashboard', id: 'dashboard' });
+    }
+  }, [isOwner, currentView.view]);
 
   const handleOpenUpload = (categoryId = null) => {
     setUploadDefaultCategory(categoryId);
@@ -110,6 +118,8 @@ function VaultApp() {
         return 'Document Explorer';
       case 'portfolio':
         return 'About Me & Portfolio';
+      case 'portfolio-cms':
+        return 'Portfolio Management';
       case 'settings':
         return 'Vault Settings & Security';
       default:
@@ -165,7 +175,29 @@ function VaultApp() {
             />
           )}
 
-          {currentView.view === 'portfolio' && <PortfolioView />}
+          {currentView.view === 'portfolio' && (isOwner ? (
+            <PortfolioView onOpenCms={() => setCurrentView({ view: 'portfolio-cms', id: 'portfolio-cms' })} />
+          ) : (
+            <DashboardView
+              onOpenUpload={handleOpenUpload}
+              onPreviewDoc={(doc) => setPreviewingDoc(doc)}
+              onEditDoc={(doc) => setEditingDoc(doc)}
+              onDeleteDoc={(doc) => setDeletingDoc(doc)}
+              onNavigateToCategory={handleNavigateToCategory}
+            />
+          ))}
+
+          {currentView.view === 'portfolio-cms' && (isOwner ? (
+            <PortfolioManagementView />
+          ) : (
+            <DashboardView
+              onOpenUpload={handleOpenUpload}
+              onPreviewDoc={(doc) => setPreviewingDoc(doc)}
+              onEditDoc={(doc) => setEditingDoc(doc)}
+              onDeleteDoc={(doc) => setDeletingDoc(doc)}
+              onNavigateToCategory={handleNavigateToCategory}
+            />
+          ))}
 
           {currentView.view === 'settings' && (
             <SettingsView onOpenSetupGuide={() => setSetupGuideOpen(true)} />
@@ -215,7 +247,9 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <DocumentProvider>
-          <VaultApp />
+          <PortfolioProvider>
+            <VaultApp />
+          </PortfolioProvider>
         </DocumentProvider>
       </AuthProvider>
     </ThemeProvider>

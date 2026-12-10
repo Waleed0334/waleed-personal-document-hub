@@ -11,6 +11,7 @@ import {
   Star,
   Clock,
   User,
+  SlidersHorizontal,
   Settings,
   LogOut,
   ChevronLeft,
@@ -31,7 +32,7 @@ export function Sidebar({
   setIsOpenMobile,
   onOpenSetupGuide,
 }) {
-  const { user, logout, isDemoMode } = useAuth();
+  const { user, profile, isOwner, logout, isDemoMode } = useAuth();
   const { setSelectedCategory, setOnlyFavorites, setSearchQuery } = useDocuments();
 
   const navigationItems = [
@@ -99,12 +100,22 @@ export function Sidebar({
       view: 'documents',
       favoritesOnly: true,
     },
-    {
-      id: 'portfolio',
-      label: 'About Me (Portfolio)',
-      icon: User,
-      view: 'portfolio',
-    },
+    ...(isOwner
+      ? [
+          {
+            id: 'portfolio',
+            label: 'About Me (Portfolio)',
+            icon: User,
+            view: 'portfolio',
+          },
+          {
+            id: 'portfolio-cms',
+            label: 'Portfolio Management',
+            icon: SlidersHorizontal,
+            view: 'portfolio-cms',
+          },
+        ]
+      : []),
     {
       id: 'settings',
       label: 'Vault Settings',
@@ -113,18 +124,15 @@ export function Sidebar({
     },
   ];
 
+  const displayName = isDemoMode
+    ? 'Waleed Ahmed'
+    : profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Vault User';
+  const displayInitial = (displayName || 'V').trim().charAt(0).toUpperCase();
+
   const handleItemClick = (item) => {
-    if (item.category) {
-      setSelectedCategory(item.category);
-    }
-    if (item.favoritesOnly) {
-      setOnlyFavorites(true);
-    } else {
-      setOnlyFavorites(false);
-    }
-    if (item.keyword) {
-      setSearchQuery(item.keyword);
-    }
+    setSelectedCategory(item.category || 'all');
+    setOnlyFavorites(!!item.favoritesOnly);
+    setSearchQuery(item.keyword || '');
 
     onNavigate(item.view, item.id);
     setIsOpenMobile(false);
@@ -152,16 +160,16 @@ export function Sidebar({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-vault-accent flex items-center justify-center text-white shrink-0 shadow-md shadow-blue-500/20">
               <Shield className="w-5 h-5" />
             </div>
-            {!isCollapsed && (
-              <div className="truncate">
-                <h1 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">
-                  Waleed's Vault
-                </h1>
-                <span className="text-[10px] text-blue-600 dark:text-vault-accent font-medium block">
-                  Document Hub
-                </span>
-              </div>
-            )}
+              {!isCollapsed && (
+                <div className="truncate">
+                  <h1 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                    Personal Vault
+                  </h1>
+                  <span className="text-[10px] text-blue-600 dark:text-vault-accent font-medium block">
+                    Document Hub
+                  </span>
+                </div>
+              )}
           </div>
 
           <div className="flex items-center gap-1">
@@ -219,20 +227,26 @@ export function Sidebar({
         <div className="p-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2 shrink-0">
           {!isCollapsed && (
             <div className="flex items-center gap-3 p-2 bg-slate-100 dark:bg-navy-900 rounded-xl border border-slate-200 dark:border-slate-800">
-              <img
-                src="/assets/portfolio/waleed.png"
-                alt="Waleed"
-                onError={(e) => {
-                  e.target.src = 'https://ui-avatars.com/api/?name=Waleed+Ahmed&background=2563eb&color=fff';
-                }}
-                className="w-8 h-8 rounded-lg object-cover border border-blue-400/40 shrink-0"
-              />
+              {isOwner || isDemoMode ? (
+                <img
+                  src="/assets/portfolio/waleed.png"
+                  alt={displayName}
+                  onError={(e) => {
+                    e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=2563eb&color=fff`;
+                  }}
+                  className="w-8 h-8 rounded-lg object-cover border border-blue-400/40 shrink-0"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-blue-600/15 text-blue-700 dark:text-vault-accent border border-blue-500/30 flex items-center justify-center text-xs font-bold shrink-0">
+                  {displayInitial}
+                </div>
+              )}
               <div className="truncate flex-1">
                 <span className="text-xs font-semibold text-slate-900 dark:text-white block truncate">
-                  Waleed Ahmed
+                  {displayName}
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 block truncate">
-                  {isDemoMode ? 'Synthetic Demo' : user?.email || 'Vault Owner'}
+                  {isDemoMode ? 'Synthetic Demo' : user?.email || (isOwner ? 'Vault Owner' : 'Private Vault')}
                 </span>
               </div>
             </div>

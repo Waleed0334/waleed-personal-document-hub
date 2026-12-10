@@ -13,8 +13,8 @@ export function SearchBar({ onSelectDocument }) {
         .filter((d) => {
           const q = searchQuery.toLowerCase();
           return (
-            d.title.toLowerCase().includes(q) ||
-            d.category_name.toLowerCase().includes(q) ||
+            d.title?.toLowerCase().includes(q) ||
+            d.category_name?.toLowerCase().includes(q) ||
             d.subcategory?.toLowerCase().includes(q) ||
             d.tags?.some((t) => t.toLowerCase().includes(q))
           );

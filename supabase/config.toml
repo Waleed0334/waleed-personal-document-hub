@@ -1,0 +1,10 @@
+# Supabase CLI Function Configuration
+# Both Portfolio CMS Edge Functions enforce custom authorization internally:
+# - serve-portfolio-asset: allowlists section/UUID/slot and verifies DB status = 'published'.
+# - cleanup-portfolio-assets: verifies constant-time CLEANUP_WORKER_SECRET or owner JWT.
+
+[functions.serve-portfolio-asset]
+verify_jwt = false
+
+[functions.cleanup-portfolio-assets]
+verify_jwt = false

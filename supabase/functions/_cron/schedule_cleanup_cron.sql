@@ -1,0 +1,34 @@
+-- ==============================================================================
+-- OPTIONAL DEPLOYMENT TEMPLATE: SERVER-SIDE SCHEDULED CLEANUP VIA pg_cron + pg_net
+-- ==============================================================================
+-- Run ONLY AFTER:
+--   1. Migrations 20261206_portfolio_cms_schema.sql & 20261206_portfolio_seed.sql
+--      have been applied.
+--   2. Edge Function 'cleanup-portfolio-assets' is deployed with secret
+--      CLEANUP_WORKER_SECRET.
+--   3. pg_cron, pg_net, and supabase_vault extensions are enabled.
+-- Replace <CLEANUP_WORKER_SECRET> with the same secret configured in Edge Functions.
+-- ==============================================================================
+
+-- 1. Store project URL & cleanup secret inside Supabase Vault (never in public tables)
+-- SELECT vault.create_secret('https://riujcltslmmrimjdgyor.supabase.co', 'portfolio_supabase_url');
+-- SELECT vault.create_secret('<CLEANUP_WORKER_SECRET>', 'portfolio_cleanup_worker_secret');
+
+-- 2. Schedule cleanup-portfolio-assets every 5 minutes
+-- SELECT cron.schedule(
+--     'cleanup-portfolio-assets-every-5m',
+--     '*/5 * * * *',
+--     $$
+--     SELECT net.http_post(
+--         url := (SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'portfolio_supabase_url')
+--                || '/functions/v1/cleanup-portfolio-assets',
+--         headers := jsonb_build_object(
+--             'Content-Type', 'application/json',
+--             'Authorization', 'Bearer ' || (
+--                 SELECT decrypted_secret FROM vault.decrypted_secrets WHERE name = 'portfolio_cleanup_worker_secret'
+--             )
+--         ),
+--         body := '{}'::jsonb
+--     );
+--     $$
+-- );

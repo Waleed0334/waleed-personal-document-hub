@@ -18,11 +18,19 @@ import { QuickAccessShortcuts } from '../components/vault/QuickAccessShortcuts';
 import { DocumentCard } from '../components/vault/DocumentCard';
 
 export function DashboardView({ onOpenUpload, onPreviewDoc, onEditDoc, onDeleteDoc, onNavigateToCategory }) {
-  const { user, isDemoMode } = useAuth();
-  const { stats, setSearchQuery } = useDocuments();
+  const { user, profile, isOwner, isDemoMode } = useAuth();
+  const { stats, setSearchQuery, setOnlyFavorites } = useDocuments();
+
+  const fullName = isDemoMode
+    ? 'Waleed'
+    : profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const greetingName = isOwner || isDemoMode ? (profile?.full_name || 'Waleed') : fullName;
+  const userInitial = (greetingName || 'U').trim().charAt(0).toUpperCase();
 
   const handleShortcutSearch = (keyword) => {
+    setOnlyFavorites(false);
     setSearchQuery(keyword);
+    onNavigateToCategory('all');
   };
 
   return (
@@ -33,18 +41,24 @@ export function DashboardView({ onOpenUpload, onPreviewDoc, onEditDoc, onDeleteD
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 relative z-10">
           <div className="flex items-center gap-3.5 sm:gap-4">
-            <img
-              src="/assets/portfolio/waleed.png"
-              alt="Waleed Ahmed Siddiqui"
-              onError={(e) => {
-                e.target.src = 'https://ui-avatars.com/api/?name=Waleed+Ahmed&background=2563eb&color=fff';
-              }}
-              className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-blue-500/40 dark:border-vault-accent/40 shadow-md shadow-blue-500/10 shrink-0"
-            />
+            {isOwner || isDemoMode ? (
+              <img
+                src="/assets/portfolio/waleed.png"
+                alt={greetingName}
+                onError={(e) => {
+                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(greetingName)}&background=2563eb&color=fff`;
+                }}
+                className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-blue-500/40 dark:border-vault-accent/40 shadow-md shadow-blue-500/10 shrink-0"
+              />
+            ) : (
+              <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-blue-600 to-vault-accent text-white flex items-center justify-center text-xl sm:text-2xl font-extrabold border-2 border-blue-400/40 shadow-md shadow-blue-500/20 shrink-0">
+                {userInitial}
+              </div>
+            )}
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-1">
                 <span className="px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-vault-accent text-[11px] font-semibold flex items-center gap-1 border border-blue-500/25">
-                  <Shield className="w-3 h-3 shrink-0" /> FAST BS Data Science
+                  <Shield className="w-3 h-3 shrink-0" /> {isOwner || isDemoMode ? 'FAST BS Data Science' : 'Private Isolated Vault'}
                 </span>
                 {isDemoMode && (
                   <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-medium border border-amber-500/30">
@@ -53,7 +67,7 @@ export function DashboardView({ onOpenUpload, onPreviewDoc, onEditDoc, onDeleteD
                 )}
               </div>
               <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
-                Welcome back, Waleed!
+                Welcome back, {greetingName}!
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                 Your private document vault is secure and actively monitored.

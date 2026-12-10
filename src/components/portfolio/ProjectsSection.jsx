@@ -1,5 +1,6 @@
-import React from 'react';
-import { FolderGit2, ExternalLink, Code2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { FolderGit2, ExternalLink } from 'lucide-react';
+import { usePortfolio } from '../../context/PortfolioContext';
 
 function GithubIcon({ className = 'w-4 h-4' }) {
   return (
@@ -10,51 +11,23 @@ function GithubIcon({ className = 'w-4 h-4' }) {
 }
 
 export function ProjectsSection() {
-  const projects = [
-    {
-      title: 'Election System',
-      description: 'Program written in C for handling electoral voting, tallies, candidate registration, and secure audit processing.',
-      tech: ['C Programming', 'File I/O', 'Algorithms'],
-      github: 'https://github.com/Waleed0334/Election-System.git',
-      image: 'https://t4.ftcdn.net/jpg/07/55/20/95/360_F_755209501_KcznmUSRDSkV5QbvScnZZF4gQOXq0tgL.jpg',
-    },
-    {
-      title: 'Portfolio Website',
-      description: 'Personal web portfolio showcasing technical profile, projects, academic milestones, and interactive resume.',
-      tech: ['HTML5', 'CSS3', 'JavaScript', 'Responsive UI'],
-      github: 'https://github.com/Waleed0334',
-      live: 'https://waleedahmed-portfolio.netlify.app',
-      image: '/assets/portfolio/waleed.png',
-    },
-    {
-      title: 'Imtiaz Supermarket Website',
-      description: 'Front-end web project for a retail e-commerce catalog featuring modern responsive layouts and dynamic shopping cart UI.',
-      tech: ['HTML', 'CSS3', 'JavaScript'],
-      github: 'https://github.com/Waleed0334/HTML-CSS_PROJECT.git',
-      image: 'https://www.simplilearn.com/ice9/free_resources_article_thumb/is_web_development_good_career.jpg',
-    },
-    {
-      title: 'Car Marketplace System',
-      description: 'Comprehensive C++ Object-Oriented Programming (OOP) system for vehicle inventory, buyer/seller transactions, and vehicle records.',
-      tech: ['C++', 'OOP Architecture', 'Data Structures'],
-      github: 'https://github.com/Waleed0334/CAR-MARKETPLACE-SYSTEM-OOPs.git',
-      image: 'https://m.atcdn.co.uk/retailer/media/%7Bresize%7D/8a42e7929566c4e301956bfd19b6015c.jpg',
-    },
-    {
-      title: 'Smart Traffic Simulator',
-      description: 'Real-time 2D simulation built with C++ and SFML graphics featuring intelligent traffic intersection routing and state machines.',
-      tech: ['C++', 'SFML Graphics', 'Traffic Logic'],
-      github: 'https://github.com/Waleed0334/Smart-Traffic-Intersection-Simulator-C-SFML-.git',
-      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR64bgE2o23geSjiXK5gBMtSbVdZo5YGGZM3VzJVjrASbh0maAzmpTCb4xc&s=10',
-    },
-    {
-      title: 'Responsive Webpage',
-      description: 'Front-end development internship project demonstrating mobile-first responsiveness, typography hierarchies, and component styling.',
-      tech: ['HTML5', 'CSS Grid & Flexbox', 'JavaScript'],
-      github: 'https://github.com/Waleed0334/1st-Internship-project.git',
-      image: 'https://53.fs1.hubspotusercontent-na1.net/hub/53/hubfs/responsivedesignlist_6.webp?width=700&height=394&name=responsivedesignlist_6.webp',
-    },
-  ];
+  const { projects, resolveMediaPreviewUrl } = usePortfolio();
+  const [thumbs, setThumbs] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const next = {};
+      for (const p of projects || []) {
+        next[p.id] = await resolveMediaPreviewUrl(p, 'thumbnail').catch(() => '');
+      }
+      if (!cancelled) setThumbs(next);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [projects, resolveMediaPreviewUrl]);
 
   return (
     <div className="space-y-4">
@@ -63,25 +36,27 @@ export function ProjectsSection() {
           <FolderGit2 className="w-5 h-5 text-blue-600 dark:text-vault-accent" />
           <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Featured Projects</h3>
         </div>
-        <span className="text-xs text-slate-500">6 Projects Showcased</span>
+        <span className="text-xs text-slate-500">{(projects || []).length} Projects</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {projects.map((project, idx) => (
+        {(projects || []).map((project) => (
           <div
-            key={idx}
+            key={project.id}
             className="group bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:border-slate-300 dark:hover:border-slate-700 shadow-sm transition flex flex-col justify-between"
           >
             <div>
               <div className="h-36 overflow-hidden bg-slate-100 dark:bg-navy-950 relative">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                  }}
-                />
+                {thumbs[project.id] && (
+                  <img
+                    src={thumbs[project.id]}
+                    alt={project.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                    }}
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 dark:from-navy-900 via-transparent to-transparent" />
               </div>
 
@@ -94,7 +69,7 @@ export function ProjectsSection() {
                 </p>
 
                 <div className="flex flex-wrap gap-1 pt-1">
-                  {project.tech.map((t, tIdx) => (
+                  {(project.technologies || []).map((t, tIdx) => (
                     <span
                       key={tIdx}
                       className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-950 text-slate-700 dark:text-slate-300 text-[10px] font-mono border border-slate-200 dark:border-slate-800"
@@ -107,10 +82,10 @@ export function ProjectsSection() {
             </div>
 
             <div className="p-4 pt-0 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between mt-3">
-              {project.github && (
+              {project.github_url && (
                 <a
-                  href={project.github}
-                  target="_blank"
+                  href={project.github_url}
+                  target={project.github_url === '#' ? undefined : '_blank'}
                   rel="noreferrer"
                   className="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5 font-medium transition"
                 >
@@ -118,9 +93,9 @@ export function ProjectsSection() {
                   <span>Code Repository</span>
                 </a>
               )}
-              {project.live && (
+              {project.live_url && (
                 <a
-                  href={project.live}
+                  href={project.live_url}
                   target="_blank"
                   rel="noreferrer"
                   className="text-xs text-blue-600 dark:text-vault-accent hover:underline flex items-center gap-1 font-medium ml-auto"

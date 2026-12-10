@@ -3,9 +3,9 @@ import { ShieldCheck, User, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, 
 import { useAuth } from '../../context/AuthContext';
 
 export function SetupOwnerModal({ isOpen, onClose }) {
-  const { signupOwner } = useAuth();
-  const [fullName, setFullName] = useState('Waleed Ahmed Siddiqui');
-  const [email, setEmail] = useState('wa006514@gmail.com');
+  const { signupUser } = useAuth();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,6 +19,11 @@ export function SetupOwnerModal({ isOpen, onClose }) {
     e.preventDefault();
     setError('');
 
+    if (!String(fullName || '').trim()) {
+      setError('Please enter your full name.');
+      return;
+    }
+
     if (password.length < 8) {
       setError('Password must be at least 8 characters long for vault security.');
       return;
@@ -31,10 +36,10 @@ export function SetupOwnerModal({ isOpen, onClose }) {
 
     setLoading(true);
     try {
-      await signupOwner(email, password, fullName);
+      await signupUser(email, password, fullName);
       setSuccess(true);
     } catch (err) {
-      setError(err.message || 'Failed to initialize owner account.');
+      setError(err.message || 'Failed to create vault account.');
     } finally {
       setLoading(false);
     }
@@ -57,8 +62,8 @@ export function SetupOwnerModal({ isOpen, onClose }) {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Create Owner Account</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Establish the primary vault administrator</p>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Create Vault Account</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Register your private, isolated document space</p>
           </div>
         </div>
 
@@ -66,10 +71,10 @@ export function SetupOwnerModal({ isOpen, onClose }) {
           <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm space-y-3">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
-              <span>Owner Account Created!</span>
+              <span>Vault Account Created!</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your account has been registered with primary owner privileges. Check your email inbox to confirm if Supabase email confirmation is enabled, then log in.
+              Your personal account has been created with strict per-user isolation. Verify your email inbox if confirmation is enabled, then log in.
             </p>
             <button
               type="button"
@@ -97,13 +102,14 @@ export function SetupOwnerModal({ isOpen, onClose }) {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your Full Name"
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 dark:focus:ring-vault-accent focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Owner Email</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <input
@@ -111,14 +117,14 @@ export function SetupOwnerModal({ isOpen, onClose }) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="yourname@domain.com"
+                  placeholder="you@example.com"
                   className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-navy-800 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 dark:focus:ring-vault-accent focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Master Password</label>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Vault Password</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
                 <input
@@ -161,7 +167,7 @@ export function SetupOwnerModal({ isOpen, onClose }) {
               disabled={loading}
               className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-xl text-sm transition shadow-lg shadow-blue-600/30 disabled:opacity-50 cursor-pointer"
             >
-              {loading ? 'Creating Owner Account...' : 'Set Up Vault Owner'}
+              {loading ? 'Creating Vault Account...' : 'Create Vault Account'}
             </button>
           </form>
         )}

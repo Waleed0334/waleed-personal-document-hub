@@ -67,8 +67,8 @@ export function LoginModal({ onOpenSetupOwner, onOpenResetPassword, onOpenSetupG
           <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-vault-accent text-white shadow-lg shadow-blue-500/20 mb-3.5 sm:mb-4">
             <Shield className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Waleed's Document Vault</h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Authorized Owner Access Only</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Personal Document Vault</h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Private End-to-End Isolated Document Hub</p>
         </div>
 
         {/* Warning if Supabase is not configured */}
@@ -110,7 +110,7 @@ export function LoginModal({ onOpenSetupOwner, onOpenResetPassword, onOpenSetupG
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="wa006514@gmail.com"
+                placeholder="you@example.com"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-navy-800/80 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-vault-accent focus:border-transparent text-sm transition"
               />
             </div>
@@ -154,7 +154,7 @@ export function LoginModal({ onOpenSetupOwner, onOpenResetPassword, onOpenSetupG
 
           <button
             type="submit"
-            disabled={loading || !isConfigured}
+            disabled={loading}
             className="w-full py-2.5 px-4 bg-gradient-to-r from-blue-600 to-vault-blue hover:from-blue-500 hover:to-blue-600 text-white font-medium rounded-xl shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer mt-2"
           >
             {loading ? (
@@ -205,7 +205,7 @@ export function LoginModal({ onOpenSetupOwner, onOpenResetPassword, onOpenSetupG
               onClick={onOpenSetupOwner}
               className="w-full py-2 px-3 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition flex items-center justify-center gap-1.5"
             >
-              First Visit? Setup Owner Account
+              First Visit? Create Vault Account
             </button>
           )}
 
